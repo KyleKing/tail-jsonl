@@ -473,7 +473,7 @@
   <span class="md-ellipsis">
     
   
-    Personal Style Guides
+    Style Guide
   
 
     
@@ -1430,7 +1430,7 @@ epoch number is always rendered as ISO-8601, because the digits alone are unread
 <span class="linenos" data-linenos="60 "></span>    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="n">LOCAL_ZONE</span><span class="p">:</span>
 <span class="linenos" data-linenos="61 "></span>        <span class="k">return</span> <span class="kc">None</span>
 <span class="linenos" data-linenos="62 "></span>    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="n">UTC_ZONE</span><span class="p">:</span>
-<span class="linenos" data-linenos="63 "></span>        <span class="k">return</span> <span class="n">timezone</span><span class="o">.</span><span class="n">utc</span>
+<span class="linenos" data-linenos="63 "></span>        <span class="k">return</span> <span class="n">UTC</span>
 <span class="linenos" data-linenos="64 "></span>    <span class="k">try</span><span class="p">:</span>
 <span class="linenos" data-linenos="65 "></span>        <span class="k">return</span> <span class="n">ZoneInfo</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 <span class="linenos" data-linenos="66 "></span>    <span class="k">except</span> <span class="p">(</span><span class="n">ZoneInfoNotFoundError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
@@ -1505,7 +1505,7 @@ epoch number is always rendered as ISO-8601, because the digits alone are unread
     
       <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../../_javascript/tables.js"></script>
       
