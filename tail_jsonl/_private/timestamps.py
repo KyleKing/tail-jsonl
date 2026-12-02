@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone, tzinfo
+from datetime import UTC, datetime, tzinfo
 from functools import cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -60,7 +60,7 @@ def resolve_zone(name: str) -> tzinfo | None:
     if name.lower() == LOCAL_ZONE:
         return None
     if name.lower() == UTC_ZONE:
-        return timezone.utc
+        return UTC
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError) as err:
@@ -90,7 +90,7 @@ def _parse_epoch(timestamp: str) -> datetime | None:
     text = timestamp.strip()
     if not _EPOCH.fullmatch(text):
         return None
-    return datetime.fromtimestamp(_epoch_seconds(float(text)), tz=timezone.utc)
+    return datetime.fromtimestamp(_epoch_seconds(float(text)), tz=UTC)
 
 
 def _epoch_seconds(value: float) -> float:
