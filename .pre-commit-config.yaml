@@ -81,7 +81,7 @@ repos:
       - id: toml-sort-fix
         # The example configs document key ordering in comments and feed snapshot
         # tests, so sorting them destroys documentation and changes test fixtures
-        exclude: uv\.lock|tests/config_default\.toml|\.github/assets/demo_config\.toml
+        exclude: uv\.lock|zensical\.toml|tests/config_default\.toml|\.github/assets/demo_config\.toml
         stages: ["pre-commit"]
   - repo: local
     hooks:
@@ -100,11 +100,3 @@ repos:
         require_serial: true
         stages: ["pre-commit"]
         types: [python]
-      - id: tags
-        description: "Create a `CODE_TAG_SUMMARY.md` with a table for TODO- and FIXME-style code comments"
-        entry: uv run calcipy-tags tags
-        language: system
-        name: Tags
-        pass_filenames: false
-        require_serial: true
-        stages: ["pre-push"]

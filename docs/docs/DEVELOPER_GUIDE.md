@@ -19,6 +19,8 @@ uv run calcipy
 ./run lint.fix test
 ```
 
+Write `docs/docs/CODE_TAG_SUMMARY.md` (gitignored, built by the docs workflow) with `./run tags`.
+
 ### Maintenance
 
 Upgrade dependencies with:
@@ -93,6 +95,7 @@ uv publish
 ## Current Status
 
 <!-- {cts} COVERAGE -->
+
 | File                                      | Statements | Missing | Excluded | Coverage |
 |-------------------------------------------|-----------:|--------:|---------:|---------:|
 | `tail_jsonl/__init__.py`                  | 4          | 0       | 0        | 100.0%   |
@@ -109,4 +112,5 @@ uv publish
 | **Totals**                                | 414        | 4       | 65       | 98.4%    |
 
 Generated on: 2026-09-02
+
 <!-- {cte} -->
