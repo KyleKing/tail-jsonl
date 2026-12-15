@@ -1196,7 +1196,7 @@ wheels = [
 
 [[package]]
 name = "tail-jsonl"
-version = "1.4.2"
+version = "1.5.0"
 source = { editable = "." }
 default-groups = ["dev", "template"]
 dependencies = [

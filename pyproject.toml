@@ -41,7 +41,7 @@ maintainers = []
 name = "tail_jsonl"
 readme = "docs/README.md"
 requires-python = ">=3.11.5"
-version = "1.4.2"
+version = "1.5.0"
 
 [project.scripts]
 tail-jsonl = "tail_jsonl.scripts:start"
@@ -54,7 +54,7 @@ tail-jsonl = "tail_jsonl.scripts:start"
 
 [tool.commitizen]
 pre_bump_hooks = ["uv lock"]
-version = "1.4.2"
+version = "1.5.0"
 version_files = ["pyproject.toml:^version", "tail_jsonl/__init__.py:^__version"]
 
 [tool.mypy]
