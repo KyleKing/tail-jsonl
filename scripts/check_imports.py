@@ -4,4 +4,4 @@ from pprint import pprint
 
 from tail_jsonl.scripts import start
 
-pprint(locals())  # ruff:ignore[p-print]
+pprint(locals())  # ruff:ignore[pprint]
