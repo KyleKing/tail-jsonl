@@ -1,4 +1,4 @@
-## Unreleased
+## 1.5.0 (2026-12-14)
 
 ### Feat
 
@@ -12,6 +12,8 @@
 
 ### Fix
 
+- **deps**: raise locked packages past open Dependabot advisories and bump doneram to v3.2.2
+- **deps**: bump gitpython to 3.1.61
 - satisfy pyright when a zsh option has a single flag
 - remove containers left empty by key removal
 - print non-object JSON verbatim instead of crashing
