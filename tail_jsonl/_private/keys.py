@@ -1,4 +1,8 @@
-"""Lookup and removal of dotted keys."""
+"""Lookup and removal of dotted keys.
+
+Some emitters write nested fields flat, such as `{"log.level": "error"}`, so a key that appears
+verbatim at the top level takes precedence over the nested path it could also describe.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +25,8 @@ def _plain_path(key: str) -> tuple[str, ...] | None:
 
 def get_key(data: dict, key: str) -> Any:  # type: ignore[type-arg]
     """Return the value at a dotted key, or None when it is absent."""
+    if (flat := data.get(key)) is not None:
+        return flat
     path = _plain_path(key)
     if path is None:
         return dotted.get(data, key)
@@ -33,7 +39,10 @@ def get_key(data: dict, key: str) -> Any:  # type: ignore[type-arg]
 
 
 def remove_key(data: dict, key: str) -> None:  # type: ignore[type-arg]
-    """Remove a dotted key in place, along with any container it leaves empty."""
+    """Remove the value that `get_key` returns, along with any container it leaves empty."""
+    if data.get(key) is not None:
+        del data[key]
+        return
     path = _plain_path(key)
     if path is None:
         dotted.remove(data, key)
@@ -66,6 +75,7 @@ def _prune_empty_parents(data: dict, key: str) -> None:  # type: ignore[type-arg
 
 
 def hide_keys(data: dict, keys: list[str]) -> None:  # type: ignore[type-arg]
-    """Remove each dotted key from the data in place. Absent keys are ignored."""
+    """Remove each dotted key, both flat and nested, in place. Absent keys are ignored."""
     for key in keys:
+        data.pop(key, None)
         remove_key(data, key)
