@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, TypeVar
 
 import dotted  # type: ignore[import-untyped]
 from corallium.loggers.styles import LEVELS, Styles, get_level
 from dotted.api import ParseError  # type: ignore[import-untyped]
 
 from tail_jsonl._private.timestamps import resolve_zone
+
+_T = TypeVar('_T')
 
 LEVEL_NAMES = tuple(sorted(name.lower() for name in LEVELS))
 """Level names accepted by `min_level`, shared with the renderer so the two agree."""
@@ -39,6 +42,14 @@ def _parse_selector(selector: str) -> tuple[str, str]:
         msg = f'Field selectors must be formatted as KEY=PATTERN, but received {selector!r}'
         raise ValueError(msg)
     return (key, pattern)
+
+
+def _parse_section(data: dict, section: str, parse: Callable[[dict], _T]) -> _T:  # type: ignore[type-arg]
+    try:
+        return parse(data.get(section, {}))
+    except TypeError as err:
+        msg = f'Invalid [{section}] configuration: {err}'
+        raise ValueError(msg) from err
 
 
 @dataclass
@@ -137,9 +148,9 @@ class Config:
     def from_dict(cls, data: dict) -> Config:  # type: ignore[type-arg]
         """Return Self instance."""
         return cls(
-            styles=Styles.from_dict(data.get('styles', {})),
-            keys=Keys.from_dict(data.get('keys', {})),
-            filters=Filters.from_dict(data.get('filters', {})),
-            render=Render.from_dict(data.get('render', {})),
+            styles=_parse_section(data, 'styles', Styles.from_dict),
+            keys=_parse_section(data, 'keys', Keys.from_dict),
+            filters=_parse_section(data, 'filters', Filters.from_dict),
+            render=_parse_section(data, 'render', Render.from_dict),
             debug=data.get('debug', False),
         )

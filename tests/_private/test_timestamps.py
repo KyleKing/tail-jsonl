@@ -211,3 +211,16 @@ def test_print_record_default_matches_the_raw_timestamp() -> None:
 
 def test_print_record_converts_a_pino_epoch_without_configuration() -> None:
     assert render('{"time":1709296245123,"level":"info","msg":"hi"}').startswith('2024-03-01T12:30:45.123')
+
+
+@pytest.mark.parametrize(
+    ('timestamp', 'time_zone'),
+    [('0001-01-01T00:00:00Z', 'America/New_York'), ('9999-12-31T23:59:59Z', 'Asia/Tokyo')],
+)
+def test_unrepresentable_conversion_is_shown_unchanged(timestamp: str, time_zone: str) -> None:
+    try:
+        resolve_zone(time_zone)
+    except ValueError:
+        pytest.skip('The IANA timezone database is unavailable')
+
+    assert format_timestamp(timestamp, time_zone=time_zone, time_format=None) == timestamp
