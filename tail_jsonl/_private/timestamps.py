@@ -73,7 +73,12 @@ def resolve_zone(name: str) -> tzinfo | None:
 def _apply_zone(value: datetime, time_zone: str) -> datetime:
     if value.tzinfo is None:
         return value
-    return value.astimezone(resolve_zone(time_zone))
+    zone = resolve_zone(time_zone)
+    try:
+        return value.astimezone(zone)
+    except (OSError, OverflowError, ValueError):
+        # Go's zero time (0001-01-01T00:00:00Z) has no representation in zones west of UTC
+        return value
 
 
 def _apply_format(value: datetime, time_format: str) -> str:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import fileinput
+import io
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,8 @@ from ._private.completions import SHELLS, generate
 from ._private.core import print_record
 from ._private.timestamps import LOCAL_ZONE, TIME_FORMATS, UTC_ZONE
 from .config import LEVEL_NAMES, Config, Filters, Render
+
+_SIGINT_EXIT_CODE = 130
 
 
 def _load_config(
@@ -138,6 +141,14 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _tolerate_undecodable_text() -> None:  # pragma: no cover
+    """Render bytes and characters that have no valid encoding instead of raising."""
+    if isinstance(sys.stdin, io.TextIOWrapper):
+        sys.stdin.reconfigure(errors='replace')
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors='backslashreplace')
+
+
 def start() -> None:  # pragma: no cover
     """CLI Entrypoint."""
     parser = _parser()
@@ -160,9 +171,13 @@ def start() -> None:  # pragma: no cover
             time_format=options.time_format,
             hidden_keys=options.hidden_keys,
         )
-    except (ValueError, re.error) as err:
+    except (OSError, ValueError, re.error) as err:
         parser.error(str(err))
+    _tolerate_undecodable_text()
     console = Console()
-    with fileinput.input() as f_:
-        for line in f_:
-            print_record(line, console, config)
+    try:
+        with fileinput.input() as f_:
+            for line in f_:
+                print_record(line, console, config)
+    except KeyboardInterrupt:
+        sys.exit(_SIGINT_EXIT_CODE)

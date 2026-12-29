@@ -124,3 +124,12 @@ def test_cli_render_without_config_file():
 
     assert config.render.time_zone == 'utc'
     assert config.render.hides_keys is True
+
+
+@pytest.mark.parametrize('section', ['styles', 'keys', 'filters', 'render'])
+def test_unknown_key_in_section(section: str, tmp_path: Path):
+    pth = tmp_path / 'config.toml'
+    pth.write_text(f'[{section}]\nunknown = 1\n', encoding='utf-8')
+
+    with pytest.raises(ValueError, match=rf'Invalid \[{section}\] configuration: .*unknown'):
+        _load_config(str(pth))

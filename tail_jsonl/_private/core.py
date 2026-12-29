@@ -101,7 +101,7 @@ def print_record(line: str, console: Console, config: Config) -> None:
         return
     try:
         record = _parse_record(line, config)
-    except (json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         if config.debug:
             console.print(
                 f'[dim red]DEBUG: Failed to parse line as JSON: {exc.__class__.__name__}: {exc}[/dim red]',

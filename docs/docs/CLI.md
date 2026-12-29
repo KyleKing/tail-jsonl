@@ -200,7 +200,7 @@ A CLI flag overrides the config file value for that key only. The other keys kee
 
 A CLI flag can never clear a value the file set. Every option falls back to the file value when the flag is absent, and the boolean flags only turn things on, so `case_insensitive = true` in the file cannot be switched off from the command line. If you need a run without a setting, drop `--config-path` or point it at a second file.
 
-Bad input is rejected at startup rather than per line. An unparseable regex, a selector missing its `=`, an unknown level, an unknown time zone, or an unparseable dotted key exits with a usage error before the first line is read.
+Bad input is rejected at startup rather than per line. An unparseable regex, a selector missing its `=`, an unknown level, an unknown time zone, an unparseable dotted key, a missing config file, or an unknown key in a config section exits with a usage error before the first line is read.
 
 [recipes]: https://tail-jsonl.kyleking.me/docs/RECIPES
 [troubleshooting]: https://tail-jsonl.kyleking.me/docs/TROUBLESHOOTING
