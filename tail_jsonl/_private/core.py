@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-import dotted  # type: ignore[import-untyped]
 from corallium.loggers.rich_printer import rich_printer
 from corallium.loggers.styles import get_level
 from rich.console import Console
 
 from tail_jsonl._private.filters import line_passes, record_passes
-from tail_jsonl._private.keys import hide_keys, remove_key
+from tail_jsonl._private.keys import get_key, hide_keys, remove_key
 from tail_jsonl._private.timestamps import format_timestamp
 from tail_jsonl._private.types import Record
 from tail_jsonl.config import Config
@@ -25,10 +24,10 @@ render without configuration. A mapping is never poppable, because a nested obje
 
 
 def _dot_pop(data: dict, key: str) -> str | None:  # type: ignore[type-arg]
-    value = dotted.get(data, key)
+    value = get_key(data, key)
     if not isinstance(value, _POPPABLE):
         return None
-    remove_key(data, key, key)
+    remove_key(data, key)
     return (value if isinstance(value, str) else str(value)) or None
 
 
@@ -61,7 +60,7 @@ def _promote_dotted_keys(
     for dotted_key in dotted_keys:
         if '.' not in dotted_key:
             continue
-        if value := dotted.get(data, dotted_key):
+        if value := get_key(data, dotted_key):
             if debug:
                 console.print(
                     f'[dim]DEBUG: Promoting dotted key {dotted_key!r} to own line[/dim]',
@@ -69,7 +68,7 @@ def _promote_dotted_keys(
                     highlight=False,
                 )
             data[dotted_key] = value if isinstance(value, str) else str(value)
-            remove_key(data, dotted_key, dotted_key)
+            remove_key(data, dotted_key)
 
 
 def record_from_line(data: dict, config: Config) -> Record:  # type: ignore[type-arg]
@@ -131,7 +130,7 @@ def print_record(line: str, console: Console, config: Config) -> None:
         time_format=render.time_format,
     )
     if render.hides_keys:
-        hide_keys(record.data, render.hidden_patterns)
+        hide_keys(record.data, render.hidden_keys)
 
     _promote_dotted_keys(
         data=record.data,

@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import dotted  # type: ignore[import-untyped]
 import pytest
 from rich.console import Console
 
 from tail_jsonl._private.core import print_record
-from tail_jsonl._private.keys import hide_keys
+from tail_jsonl._private.keys import get_key, hide_keys, remove_key
 from tail_jsonl.config import Config, Render
 
 LINE = json.dumps(
@@ -29,7 +30,7 @@ def render(line: str = LINE, **options: Any) -> str:
 
 
 def _hidden(data: dict, keys: list[str]) -> dict:  # type: ignore[type-arg]
-    hide_keys(data, Render(hidden_keys=keys).hidden_patterns)
+    hide_keys(data, keys)
     return data
 
 
@@ -129,3 +130,54 @@ def test_hiding_a_parent_removes_the_promoted_child() -> None:
 
     assert 'Traceback' not in result
     assert 'error' not in result
+
+
+def _nested() -> dict[str, Any]:
+    return {
+        'a': {'b': {'c': 1}, 'list': [{'b': 2}], 'text': 'value', 'null': None},
+        'empty': {},
+        'top': 3,
+    }
+
+
+@pytest.mark.parametrize(
+    'key',
+    [
+        'top',
+        'missing',
+        'empty',
+        'a',
+        'a.b',
+        'a.b.c',
+        'a.b.c.d',
+        'a.list',
+        'a.list.b',
+        'a.text',
+        'a.text.upper',
+        'a.null',
+    ],
+)
+def test_plain_keys_agree_with_dotted(key: str) -> None:
+    expected = _nested()
+    dotted.remove(expected, key)
+    actual = _nested()
+
+    assert get_key(actual, key) == dotted.get(_nested(), key)
+    remove_key(actual, key)
+    if key != 'a.b.c':  # The emptied parent is pruned, which `dotted` does not do
+        assert actual == expected
+
+
+@pytest.mark.parametrize(
+    ('key', 'value', 'remaining'),
+    [
+        ('"a.b"', 1, {'c': [2, 3]}),
+        ('c[0]', 2, {'a.b': 1, 'c': [3]}),
+    ],
+)
+def test_syntax_beyond_plain_keys(key: str, value: int, remaining: dict[str, Any]) -> None:
+    data = {'a.b': 1, 'c': [2, 3]}
+
+    assert get_key(data, key) == value
+    remove_key(data, key)
+    assert data == remaining
