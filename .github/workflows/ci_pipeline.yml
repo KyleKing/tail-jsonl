@@ -44,7 +44,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        # Breakage shows up at the oldest or newest Python. GitHub drops jobs when arm64 macOS is full
+        # Breakage shows up at the oldest or newest Python. The arm64 macOS pool is
+        # short of runners, and GitHub cancels jobs that wait 15 minutes for one
         include:
           - os: ubuntu-latest
             python-version: "3.11"
