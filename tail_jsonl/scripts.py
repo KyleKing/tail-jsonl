@@ -161,7 +161,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _tolerate_undecodable_text() -> None:  # pragma: no cover
+def _tolerate_undecodable_text() -> None:
     """Render bytes and characters that have no valid encoding instead of raising."""
     if isinstance(sys.stdin, io.TextIOWrapper):
         sys.stdin.reconfigure(errors='replace')
@@ -169,7 +169,7 @@ def _tolerate_undecodable_text() -> None:  # pragma: no cover
         sys.stdout.reconfigure(errors='backslashreplace')
 
 
-def start() -> None:  # pragma: no cover
+def start() -> None:
     """CLI Entrypoint."""
     parser = _parser()
     options = parser.parse_args(sys.argv[1:])
