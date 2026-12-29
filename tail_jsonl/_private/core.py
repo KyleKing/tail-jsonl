@@ -75,9 +75,9 @@ def _promote_dotted_keys(
 def record_from_line(data: dict, config: Config) -> Record:  # type: ignore[type-arg]
     """Return Record from jsonl."""
     return Record(
-        timestamp=pop_key(data, config.keys.timestamp, '<no timestamp>'),
+        timestamp=pop_key(data, config.keys.timestamp, ''),
         level=pop_key(data, config.keys.level, ''),
-        message=pop_key(data, config.keys.message, '<no message>'),
+        message=pop_key(data, config.keys.message, ''),
         data=data,
     )
 
@@ -126,7 +126,7 @@ def print_record(line: str, console: Console, config: Config) -> None:
 
     render = config.render
     record.timestamp = format_timestamp(
-        record.timestamp,
+        record.timestamp or '<no timestamp>',
         time_zone=render.time_zone,
         time_format=render.time_format,
     )
@@ -141,7 +141,7 @@ def print_record(line: str, console: Console, config: Config) -> None:
     )
 
     printer_kwargs = {
-        'message': record.message,
+        'message': record.message or '<no message>',
         'is_header': False,
         '_this_level': get_level(name=record.level),
         '_is_text': False,

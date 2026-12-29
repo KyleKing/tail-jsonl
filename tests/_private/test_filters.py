@@ -201,6 +201,15 @@ def test_print_record_field_selector() -> None:
     assert render(LINE, field_selectors=['host=prod']) == render(LINE)
 
 
+@pytest.mark.parametrize(('key', 'alias'), [('message', 'msg'), ('timestamp', 'time')])
+def test_field_selector_ignores_display_placeholders(key: str, alias: str) -> None:
+    selectors = [f'{key}=.+']
+
+    assert not render('{}', field_selectors=selectors)
+    line = json.dumps({alias: f'<no {key}>'})
+    assert render(line, field_selectors=selectors) == render(line)
+
+
 def test_print_record_min_level() -> None:
     assert not render(LINE, min_level='critical')
     assert render(LINE, min_level='warning') == render(LINE)
