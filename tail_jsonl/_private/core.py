@@ -67,8 +67,8 @@ def _promote_dotted_keys(
                     markup=True,
                     highlight=False,
                 )
-            data[dotted_key] = value if isinstance(value, str) else str(value)
             remove_key(data, dotted_key)
+            data[dotted_key] = value if isinstance(value, str) else str(value)
 
 
 def record_from_line(data: dict, config: Config) -> Record:  # type: ignore[type-arg]

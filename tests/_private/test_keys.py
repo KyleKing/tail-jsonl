@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from typing import Any
 
 import dotted  # type: ignore[import-untyped]
@@ -9,7 +10,7 @@ from rich.console import Console
 
 from tail_jsonl._private.core import print_record
 from tail_jsonl._private.keys import get_key, hide_keys, remove_key
-from tail_jsonl.config import Config, Render
+from tail_jsonl.config import Config, Filters, Keys, Render
 
 LINE = json.dumps(
     {
@@ -181,3 +182,60 @@ def test_syntax_beyond_plain_keys(key: str, value: int, remaining: dict[str, Any
     assert get_key(data, key) == value
     remove_key(data, key)
     assert data == remaining
+
+
+FLAT = {'log.level': 'error'}
+NESTED = {'log': {'level': 'info'}}
+
+
+@pytest.mark.parametrize(
+    ('data', 'expected', 'remaining'),
+    [
+        (FLAT, 'error', {}),
+        (NESTED, 'info', {}),
+        ({**FLAT, **NESTED}, 'error', NESTED),
+        ({'log.level': None, **NESTED}, 'info', {'log.level': None}),
+    ],
+    ids=['flat', 'nested', 'both', 'null-flat'],
+)
+def test_flat_keys_take_precedence(data: dict[str, Any], expected: str, remaining: dict[str, Any]) -> None:
+    data = deepcopy(data)
+
+    assert get_key(data, 'log.level') == expected
+    remove_key(data, 'log.level')
+    assert data == remaining
+
+
+def test_hide_keys_removes_flat_and_nested() -> None:
+    assert _hidden(deepcopy({**FLAT, **NESTED}), ['log.level']) == {}
+
+
+def test_flat_and_nested_own_line_keys_are_both_shown() -> None:
+    line = json.dumps({'message': 'boom', 'error.stack': 'flat trace', 'error': {'stack': 'nested trace'}})
+
+    result = render(line)
+
+    assert 'error.stack: flat trace' in result
+    assert 'nested trace' in result
+
+
+def test_flat_key_from_config() -> None:
+    line = json.dumps({'message': 'boom', 'log.level': 'error'})
+    console = Console(log_path=False, log_time=False, color_system=None)
+    console.begin_capture()
+
+    print_record(
+        line, console, Config(keys=Keys(level=['log.level']), filters=Filters(field_selectors=['level=error']))
+    )
+
+    assert '[ERROR  ] boom' in console.end_capture()
+
+
+def test_field_selector_matches_a_flat_key() -> None:
+    line = json.dumps({'message': 'boom', 'http.status': 500})
+    console = Console(log_path=False, log_time=False, color_system=None)
+    console.begin_capture()
+
+    print_record(line, console, Config(filters=Filters(field_selectors=['http.status=^5'])))
+
+    assert 'boom' in console.end_capture()

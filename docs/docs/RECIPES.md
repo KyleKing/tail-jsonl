@@ -147,5 +147,7 @@ message = ["log.msg"]
 
 The extracted values are removed from the nested object, which is then rendered as whatever is left. A wrapper the extraction empties is dropped along with the keys, so `log={}` never appears.
 
+The same keys match a record written flat, such as `{"log.level": "error", "log.msg": "boom"}`. When both forms are present, the flat key wins and the nested one stays in the rendered data.
+
 [cli]: https://tail-jsonl.kyleking.me/docs/CLI
 [troubleshooting]: https://tail-jsonl.kyleking.me/docs/TROUBLESHOOTING

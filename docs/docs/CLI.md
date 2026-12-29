@@ -25,7 +25,7 @@ Two filters work on the raw text of the line before any parsing, and two work on
 
 `-i/--include PATTERN` keeps only lines matching the regex. `-e/--exclude PATTERN` drops lines matching the regex and wins over `--include`. Both take the raw line, so a pattern can match a key name, punctuation, or anything else in the text. Repeat either flag to supply several patterns, and a line passes `--include` when it matches any one of them.
 
-`--field-selector KEY=PATTERN` keeps only records whose dotted `KEY` matches the regex. Repeat it and every selector must match. A record missing the key is dropped. The pattern is searched against the value rendered as a string, so `--field-selector attempt=^3$` works on a number.
+`--field-selector KEY=PATTERN` keeps only records whose dotted `KEY` matches the regex. Repeat it and every selector must match. A record missing the key is dropped. The pattern is searched against the value rendered as a string, so `--field-selector attempt=^3$` works on a number. A dotted key also matches a flat key of the same name, so `log.level=error` selects both `{"log.level": "error"}` and `{"log": {"level": "error"}}`. When a record has both, the flat key is used.
 
 `-l/--min-level LEVEL` drops records below the level. Accepted values are `critical`, `debug`, `error`, `exception`, `fatal`, `info`, `notice`, `trace`, `warn`, and `warning`, matched case-insensitively. `exception` and `fatal` are synonyms for `critical`, `warn` for `warning`, and `trace` and `notice` sit below `debug` and above `info` respectively.
 
@@ -68,7 +68,7 @@ Lines that are not a JSON object print verbatim, and the record filters never dr
 | `short`    | `01-01 01:01:01`                           |
 | `%H:%M:%S` | `01:01:01`                                 |
 
-`--hide-key KEY` removes a dotted key from the trailing data. Repeat it for several keys. Hiding a key that is not present does nothing.
+`--hide-key KEY` removes a dotted key from the trailing data. Repeat it for several keys. A flat key such as `{"log.level": …}` and the nested equivalent are both removed. Hiding a key that is not present does nothing.
 
 ```sh
 my-app | tail-jsonl --time-zone local --time-format clock
