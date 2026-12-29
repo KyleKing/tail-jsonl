@@ -6,7 +6,7 @@ import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, TypeVar
+from typing import Any, Self, TypeVar
 
 import dotted  # type: ignore[import-untyped]
 from corallium.loggers.styles import LEVELS, Styles, get_level
@@ -52,8 +52,17 @@ def _parse_section(data: dict, section: str, parse: Callable[[dict], _T]) -> _T:
         raise ValueError(msg) from err
 
 
+class _FromDict:
+    """Construct a config section from its parsed TOML table."""
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Self:  # type: ignore[type-arg]
+        """Return Self instance."""
+        return cls(**data)
+
+
 @dataclass
-class Keys:
+class Keys(_FromDict):
     """Special Keys."""
 
     # TODO: Are these dotted keys properly parsed?
@@ -63,14 +72,9 @@ class Keys:
 
     on_own_line: list[str] = field(default_factory=lambda: ['text', 'exception', 'error.stack'])
 
-    @classmethod
-    def from_dict(cls, data: dict) -> Keys:  # type: ignore[type-arg]
-        """Return Self instance."""
-        return cls(**data)
-
 
 @dataclass
-class Filters:
+class Filters(_FromDict):
     """Line and record filters.
 
     Patterns are compiled on creation, so replace the instance rather than mutating an attribute.
@@ -101,14 +105,9 @@ class Filters:
         self.filters_line = bool(self.include_patterns or self.exclude_patterns)
         self.filters_record = bool(self.selector_patterns or self.min_level_value)
 
-    @classmethod
-    def from_dict(cls, data: dict) -> Filters:  # type: ignore[type-arg]
-        """Return Self instance."""
-        return cls(**data)
-
 
 @dataclass
-class Render:
+class Render(_FromDict):
     """Timestamp and key rendering options.
 
     Hidden keys are parsed on creation, so replace the instance rather than mutating an attribute.
@@ -127,11 +126,6 @@ class Render:
         self.hides_keys = bool(self.hidden_patterns)
         if self.time_zone:
             resolve_zone(self.time_zone)
-
-    @classmethod
-    def from_dict(cls, data: dict) -> Render:  # type: ignore[type-arg]
-        """Return Self instance."""
-        return cls(**data)
 
 
 @dataclass

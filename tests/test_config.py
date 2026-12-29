@@ -5,7 +5,7 @@ from textwrap import dedent
 import pytest
 from corallium.tomllib import tomllib
 
-from tail_jsonl.scripts import _load_config
+from tail_jsonl.scripts import _load_config, _parser
 
 
 def test_create_default_config():
@@ -133,3 +133,15 @@ def test_unknown_key_in_section(section: str, tmp_path: Path):
 
     with pytest.raises(ValueError, match=rf'Invalid \[{section}\] configuration: .*unknown'):
         _load_config(str(pth))
+
+
+def test_every_cli_option_reaches_the_config():
+    options = vars(_parser().parse_args(['--debug', '-i', 'a', '-l', 'error', '--hide-key', 'host']))
+    options.pop('completions')
+
+    config = _load_config(**options)
+
+    assert config.debug is True
+    assert config.filters.include == ['a']
+    assert config.filters.min_level == 'error'
+    assert config.render.hidden_keys == ['host']
