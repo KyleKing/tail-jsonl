@@ -157,3 +157,17 @@ def test_every_cli_option_reaches_the_config():
         ),
         render=Render(time_zone='utc', time_format='iso', hidden_keys=['host']),
     )
+
+
+def test_unknown_section_warns(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    pth = tmp_path / 'config.toml'
+    pth.write_text('debug = true\n[keyz]\nlevel = ["severity"]\n[render]\n', encoding='utf-8')
+
+    config = _load_config(str(pth))
+
+    assert config.debug is True
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert captured.err.splitlines() == [
+        "tail-jsonl: ignoring unknown config entry 'keyz'. Expected one of: styles, keys, filters, render, debug",
+    ]

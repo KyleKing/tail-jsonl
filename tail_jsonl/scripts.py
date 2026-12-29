@@ -7,7 +7,7 @@ import fileinput
 import io
 import re
 import sys
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -30,6 +30,14 @@ def _override(section: _Section, **cli_values: Any) -> _Section:
     return replace(section, **{key: value for key, value in cli_values.items() if value})
 
 
+def _warn_unknown_sections(user_config: dict) -> None:  # type: ignore[type-arg]
+    known = [field.name for field in fields(Config)]
+    expected = ', '.join(known)
+    for name in user_config:
+        if name not in known:
+            sys.stderr.write(f'tail-jsonl: ignoring unknown config entry {name!r}. Expected one of: {expected}\n')
+
+
 def _load_config(
     config_path: str | None,
     *,
@@ -48,6 +56,7 @@ def _load_config(
     if config_path:
         pth = Path(config_path).expanduser()
         user_config = tomllib.loads(pth.read_text(encoding='utf-8'))
+        _warn_unknown_sections(user_config)
     config = Config.from_dict(user_config)
     # CLI debug flag overrides config file
     if debug:
