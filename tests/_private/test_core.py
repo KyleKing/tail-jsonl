@@ -207,3 +207,9 @@ def test_debug_shows_markup_in_log_text_verbatim(line: str, console: Console) ->
     result = console.end_capture()
     assert result.startswith('DEBUG: ')
     assert '[/bold] and [red] tags' in result
+
+
+def test_debug_reports_a_promoted_key(console: Console) -> None:
+    print_record('{"msg": "boom", "error": {"stack": "trace"}}', console, Config(debug=True))
+
+    assert "DEBUG: Promoting dotted key 'error.stack' to own line" in console.end_capture()

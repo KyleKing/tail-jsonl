@@ -25,8 +25,13 @@ description = "Run tests with Python 3.14"
 run = "uv run pytest tests/"
 tools.python = "3.14"
 
+[tasks."test:315"]
+description = "Run tests with Python 3.15"
+run = "uv run pytest tests/"
+tools.python = "3.15"
+
 [tasks."test:all"]
-depends = ["test:311", "test:312", "test:313", "test:314"]
+depends = ["test:311", "test:312", "test:313", "test:314", "test:315"]
 description = "Run tests on all supported Python versions (sequential)"
 
 [tools]
