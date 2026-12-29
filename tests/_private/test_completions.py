@@ -53,6 +53,28 @@ def test_zsh_describes_arguments_with_metavars_and_help():
     assert '[Path to a configuration file]:CONFIG_PATH:_files' in result
 
 
+@pytest.mark.parametrize(
+    'spec',
+    [
+        "'(- *)'{-h,--help}'[",
+        "'--debug[",
+        "'*'{-i,--include}'[",
+        "'*''--hide-key[",
+        "'(-l --min-level)'{-l,--min-level}'[",
+    ],
+    ids=['exclusive', 'long-only', 'repeatable', 'repeatable-long-only', 'short-and-long'],
+)
+def test_zsh_option_grouping(spec):
+    assert f'        {spec}' in generate(_parser(), 'zsh')
+
+
+def test_bash_completes_files_only_for_paths():
+    result = generate(_parser(), 'bash')
+
+    assert '--config-path)\n            COMPREPLY=($(compgen -f -- "${cur}"))' in result
+    assert '--hide-key)\n            COMPREPLY=()' in result
+
+
 def test_generate_rejects_an_unknown_shell():
     with pytest.raises(ValueError, match=r"Unsupported shell 'fish'"):
         generate(_parser(), 'fish')

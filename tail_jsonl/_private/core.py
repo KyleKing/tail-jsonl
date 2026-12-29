@@ -44,6 +44,11 @@ def pop_key(data: dict, keys: list[str], fallback: str) -> Any:  # type: ignore[
     return _pop_key(data, keys, 0, fallback)
 
 
+def _print_debug(console: Console, message: str, *, style: str = 'dim') -> None:
+    """Print without markup, because the message can quote log text such as `[/bold]`."""
+    console.print(f'DEBUG: {message}', style=style, markup=False, highlight=False)
+
+
 def _promote_dotted_keys(
     *,
     data: dict,  # type: ignore[type-arg]
@@ -62,11 +67,7 @@ def _promote_dotted_keys(
             continue
         if value := get_key(data, dotted_key):
             if debug:
-                console.print(
-                    f'[dim]DEBUG: Promoting dotted key {dotted_key!r} to own line[/dim]',
-                    markup=True,
-                    highlight=False,
-                )
+                _print_debug(console, f'Promoting dotted key {dotted_key!r} to own line')
             remove_key(data, dotted_key)
             data[dotted_key] = value if isinstance(value, str) else str(value)
 
@@ -102,22 +103,14 @@ def print_record(line: str, console: Console, config: Config) -> None:
         record = _parse_record(line, config)
     except (json.JSONDecodeError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         if config.debug:
-            console.print(
-                f'[dim red]DEBUG: Failed to parse line as JSON: {exc.__class__.__name__}: {exc}[/dim red]',
-                markup=True,
-                highlight=False,
-            )
+            _print_debug(console, f'Failed to parse line as JSON: {exc.__class__.__name__}: {exc}', style='dim red')
         console.print(line.rstrip(), markup=False, highlight=False)  # Print the unmodified line
         return
 
     if config.debug:
-        console.print(
-            (
-                f'[dim]DEBUG: Parsed keys - timestamp={record.timestamp!r},'
-                f' level={record.level!r}, message={record.message!r}[/dim]'
-            ),
-            markup=True,
-            highlight=False,
+        _print_debug(
+            console,
+            f'Parsed keys - timestamp={record.timestamp!r}, level={record.level!r}, message={record.message!r}',
         )
 
     if filters.filters_record and not record_passes(record, filters):

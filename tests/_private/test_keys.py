@@ -239,3 +239,21 @@ def test_field_selector_matches_a_flat_key() -> None:
     print_record(line, console, Config(filters=Filters(field_selectors=['http.status=^5'])))
 
     assert 'boom' in console.end_capture()
+
+
+@pytest.mark.parametrize(
+    ('data', 'key', 'remaining'),
+    [
+        ({'a': {'b.c': 1}}, 'a."b.c"', {}),
+        ({'a': {'b.c': 1}}, "a.'b.c'", {}),
+        ({'a.b': {'c': 1}}, '"a.b".c', {}),
+        ({'x-y': {'z': {'w': 1}}}, 'x-y.z.w', {}),
+        ({'x-y': {'z': {'w': 1}, 'k': 2}}, 'x-y.z.w', {'x-y': {'k': 2}}),
+        ({'x-y': {'z': 1, 'k': 2}}, 'x-y.z', {'x-y': {'k': 2}}),
+        ({'x-y': {'z': 1}, 'meta': {}}, 'x-y.z', {'meta': {}}),
+    ],
+)
+def test_pruning_beyond_plain_keys(data: dict[str, Any], key: str, remaining: dict[str, Any]) -> None:
+    remove_key(data, key)
+
+    assert data == remaining
