@@ -5,9 +5,9 @@ from __future__ import annotations
 import logging
 import re
 
-import dotted  # type: ignore[import-untyped]
 from corallium.loggers.styles import get_level
 
+from tail_jsonl._private.keys import get_key
 from tail_jsonl._private.types import Record
 from tail_jsonl.config import Filters
 
@@ -40,5 +40,5 @@ def _field_value(record: Record, key: str) -> str | None:
     promoted = {'level': record.level, 'message': record.message, 'timestamp': record.timestamp}
     if promoted.get(key):
         return promoted[key]
-    value = dotted.get(record.data, key)
+    value = get_key(record.data, key)
     return None if value is None else str(value)

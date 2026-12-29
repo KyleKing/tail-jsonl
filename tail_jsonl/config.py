@@ -6,7 +6,7 @@ import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Self, TypeVar
+from typing import Self, TypeVar
 
 import dotted  # type: ignore[import-untyped]
 from corallium.loggers.styles import LEVELS, Styles, get_level
@@ -28,9 +28,9 @@ def _parse_min_level(name: str) -> int:
     return level
 
 
-def _parse_dotted_key(key: str) -> Any:
+def _validate_dotted_key(key: str) -> None:
     try:
-        return dotted.parse(key)
+        dotted.parse(key)
     except ParseError as err:
         msg = f'Unparseable dotted key {key!r}: {err}'
         raise ValueError(msg) from err
@@ -110,20 +110,20 @@ class Filters(_FromDict):
 class Render(_FromDict):
     """Timestamp and key rendering options.
 
-    Hidden keys are parsed on creation, so replace the instance rather than mutating an attribute.
+    Hidden keys are validated on creation, so replace the instance rather than mutating an attribute.
     """
 
     time_zone: str | None = None
     time_format: str | None = None
     hidden_keys: list[str] = field(default_factory=list)
 
-    hidden_patterns: list[tuple[Any, str]] = field(init=False, repr=False, default_factory=list)
     hides_keys: bool = field(init=False, repr=False, default=False)
 
     def __post_init__(self) -> None:
-        """Parse the dotted keys and reject an unknown zone before the first line is read."""
-        self.hidden_patterns = [(_parse_dotted_key(_), _) for _ in self.hidden_keys]
-        self.hides_keys = bool(self.hidden_patterns)
+        """Reject an unparseable dotted key and an unknown zone before the first line is read."""
+        for key in self.hidden_keys:
+            _validate_dotted_key(key)
+        self.hides_keys = bool(self.hidden_keys)
         if self.time_zone:
             resolve_zone(self.time_zone)
 
