@@ -74,7 +74,6 @@ def _promote_dotted_keys(
 
 def record_from_line(data: dict, config: Config) -> Record:  # type: ignore[type-arg]
     """Return Record from jsonl."""
-    # Leave absent fields empty so that selectors never match the display placeholders
     return Record(
         timestamp=pop_key(data, config.keys.timestamp, ''),
         level=pop_key(data, config.keys.level, ''),

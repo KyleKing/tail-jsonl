@@ -206,7 +206,6 @@ def test_field_selector_ignores_display_placeholders(key: str, alias: str) -> No
     selectors = [f'{key}=.+']
 
     assert not render('{}', field_selectors=selectors)
-    # The same text supplied by the emitter is a real value
     line = json.dumps({alias: f'<no {key}>'})
     assert render(line, field_selectors=selectors) == render(line)
 
