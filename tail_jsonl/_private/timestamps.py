@@ -13,9 +13,7 @@ TIME_FORMATS = ('clock', 'iso', 'short')
 LOCAL_ZONE = 'local'
 UTC_ZONE = 'utc'
 
-_FRACTION_DIGITS = 6
-_FRACTION = re.compile(r'\.(\d+)')
-_COMPACT_OFFSET = re.compile(r'(?<=\d)([+-])(\d{2})(\d{2})$')
+_SPACE_BEFORE_OFFSET = re.compile(r'\s+(?=[Zz+-]\S*$)')
 _EPOCH = re.compile(r'\d{9,19}(?:\.\d+)?')
 _MILLISECONDS_PER_SECOND = 10**3
 _EPOCH_SCALES = (
@@ -108,19 +106,6 @@ def _epoch_seconds(value: float) -> float:
 
 def _parse_iso(timestamp: str) -> datetime | None:
     try:
-        return datetime.fromisoformat(_normalize(timestamp))
+        return datetime.fromisoformat(_SPACE_BEFORE_OFFSET.sub('', timestamp.strip()).replace('z', 'Z'))
     except ValueError:
         return None
-
-
-def _normalize(timestamp: str) -> str:
-    """Return an ISO-8601 string accepted by the stricter `fromisoformat` of Python 3.10."""
-    text = timestamp.strip()
-    if text[-1:] in {'Z', 'z'}:
-        text = f'{text[:-1]}+00:00'
-    text = _COMPACT_OFFSET.sub(r'\1\2:\3', text)
-    return _FRACTION.sub(_pad_fraction, text, count=1)
-
-
-def _pad_fraction(match: re.Match[str]) -> str:
-    return '.' + match.group(1)[:_FRACTION_DIGITS].ljust(_FRACTION_DIGITS, '0')

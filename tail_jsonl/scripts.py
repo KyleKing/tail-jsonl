@@ -7,7 +7,9 @@ import fileinput
 import io
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
+from typing import Any, TypeVar
 
 from corallium.tomllib import tomllib
 from rich.console import Console
@@ -19,6 +21,13 @@ from ._private.timestamps import LOCAL_ZONE, TIME_FORMATS, UTC_ZONE
 from .config import LEVEL_NAMES, Config, Filters, Render
 
 _SIGINT_EXIT_CODE = 130
+
+_Section = TypeVar('_Section', Filters, Render)
+
+
+def _override(section: _Section, **cli_values: Any) -> _Section:
+    """Return the section with every CLI value that was provided taking precedence."""
+    return replace(section, **{key: value for key, value in cli_values.items() if value})
 
 
 def _load_config(
@@ -43,17 +52,19 @@ def _load_config(
     # CLI debug flag overrides config file
     if debug:
         config.debug = True
-    config.filters = Filters(
-        include=include or config.filters.include,
-        exclude=exclude or config.filters.exclude,
-        field_selectors=field_selectors or config.filters.field_selectors,
-        case_insensitive=case_insensitive or config.filters.case_insensitive,
-        min_level=min_level or config.filters.min_level,
+    config.filters = _override(
+        config.filters,
+        include=include,
+        exclude=exclude,
+        field_selectors=field_selectors,
+        case_insensitive=case_insensitive,
+        min_level=min_level,
     )
-    config.render = Render(
-        time_zone=time_zone or config.render.time_zone,
-        time_format=time_format or config.render.time_format,
-        hidden_keys=hidden_keys or config.render.hidden_keys,
+    config.render = _override(
+        config.render,
+        time_zone=time_zone,
+        time_format=time_format,
+        hidden_keys=hidden_keys,
     )
     return config
 
@@ -153,24 +164,14 @@ def start() -> None:  # pragma: no cover
     """CLI Entrypoint."""
     parser = _parser()
     options = parser.parse_args(sys.argv[1:])
-    if options.completions:
-        sys.stdout.write(generate(parser, options.completions))
+    cli_values = vars(options)
+    if shell := cli_values.pop('completions'):
+        sys.stdout.write(generate(parser, shell))
         return
     sys.argv = sys.argv[:1]  # Remove CLI before calling fileinput
 
     try:
-        config = _load_config(
-            options.config_path,
-            debug=options.debug,
-            include=options.include,
-            exclude=options.exclude,
-            field_selectors=options.field_selectors,
-            case_insensitive=options.case_insensitive,
-            min_level=options.min_level,
-            time_zone=options.time_zone,
-            time_format=options.time_format,
-            hidden_keys=options.hidden_keys,
-        )
+        config = _load_config(**cli_values)
     except (OSError, ValueError, re.error) as err:
         parser.error(str(err))
     _tolerate_undecodable_text()
