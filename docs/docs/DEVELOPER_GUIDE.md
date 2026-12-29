@@ -61,9 +61,14 @@ A pushed tag triggers a GitHub Actions publish to PyPI through Trusted Publishin
 The maintainer works trunk-based on `main` and releases from a local checkout, so a push alone publishes nothing. Contributors other than the maintainer fork the repository and open a pull request.
 
 ```sh
-./run release              # bump the version, tag, and push (the tag triggers the publish)
+./run release              # bump the version, tag, and write the changelog
 ./run release --suffix=rc  # For pre-releases
+
+git commit -am "docs: update changelog"
+git push --follow-tags     # publishes, because the tag triggers the workflow
 ```
+
+`./run release` never pushes. The changelog has to follow the tag to cover it, so it is left uncommitted for you to review.
 
 ### Initial Setup
 
@@ -103,16 +108,16 @@ uv publish
 | `tail_jsonl/__init__.py`                  | 4          | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/__init__.py`         | 0          | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/completions.py`      | 75         | 0       | 0        | 100.0%   |
-| `tail_jsonl/_private/core.py`             | 67         | 3       | 0        | 93.4%    |
+| `tail_jsonl/_private/core.py`             | 68         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/filters.py`          | 27         | 0       | 0        | 100.0%   |
-| `tail_jsonl/_private/keys.py`             | 17         | 0       | 0        | 100.0%   |
-| `tail_jsonl/_private/timestamps.py`       | 77         | 0       | 0        | 100.0%   |
+| `tail_jsonl/_private/keys.py`             | 53         | 0       | 0        | 100.0%   |
+| `tail_jsonl/_private/timestamps.py`       | 71         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/types.py`            | 8          | 0       | 0        | 100.0%   |
 | `tail_jsonl/_runtime_type_check_setup.py` | 13         | 0       | 37       | 100.0%   |
-| `tail_jsonl/config.py`                    | 87         | 0       | 0        | 100.0%   |
-| `tail_jsonl/scripts.py`                   | 39         | 1       | 28       | 95.3%    |
-| **Totals**                                | 414        | 4       | 65       | 98.4%    |
+| `tail_jsonl/config.py`                    | 90         | 0       | 0        | 100.0%   |
+| `tail_jsonl/scripts.py`                   | 78         | 0       | 0        | 97.9%    |
+| **Totals**                                | 487        | 0       | 37       | 99.7%    |
 
-Generated on: 2026-09-02
+Generated on: 2026-12-29
 
 <!-- {cte} -->
