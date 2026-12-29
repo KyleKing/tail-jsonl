@@ -5,6 +5,7 @@ from textwrap import dedent
 import pytest
 from corallium.tomllib import tomllib
 
+from tail_jsonl.config import Config, Filters, Render
 from tail_jsonl.scripts import _load_config, _parser
 
 
@@ -136,12 +137,23 @@ def test_unknown_key_in_section(section: str, tmp_path: Path):
 
 
 def test_every_cli_option_reaches_the_config():
-    options = vars(_parser().parse_args(['--debug', '-i', 'a', '-l', 'error', '--hide-key', 'host']))
+    args = (
+        '--debug --include a --exclude b --field-selector c=d --case-insensitive --min-level ERROR'
+        ' --time-zone utc --time-format iso --hide-key host'
+    )
+    options = vars(_parser().parse_args(args.split()))
     options.pop('completions')
 
     config = _load_config(**options)
 
-    assert config.debug is True
-    assert config.filters.include == ['a']
-    assert config.filters.min_level == 'error'
-    assert config.render.hidden_keys == ['host']
+    assert config == Config(
+        debug=True,
+        filters=Filters(
+            include=['a'],
+            exclude=['b'],
+            field_selectors=['c=d'],
+            case_insensitive=True,
+            min_level='error',
+        ),
+        render=Render(time_zone='utc', time_format='iso', hidden_keys=['host']),
+    )

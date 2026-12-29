@@ -198,3 +198,12 @@ def test_core_error_stack_on_own_line(console: Console):
     assert 'SourceError: Invalid for loop' in result
     # Original nested stack should not appear inside error={...}
     assert 'stack":' not in result.split('error={')[1] if 'error={' in result else True
+
+
+@pytest.mark.parametrize('line', ['{"msg": "closing [/bold] and [red] tags"}', 'raw [/bold] and [red] tags'])
+def test_debug_shows_markup_in_log_text_verbatim(line: str, console: Console) -> None:
+    print_record(line, console, Config(debug=True))
+
+    result = console.end_capture()
+    assert result.startswith('DEBUG: ')
+    assert '[/bold] and [red] tags' in result

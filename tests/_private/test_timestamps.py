@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import UTC
 from typing import Any
 
 import pytest
@@ -62,6 +63,8 @@ def test_local_zone_without_format() -> None:
 
 
 def test_utc_zone() -> None:
+    assert resolve_zone('utc') is UTC  # Conversion alone cannot tell UTC from local on a UTC machine
+
     result = format_timestamp('2024-03-01T14:30:45+02:00', time_zone='utc', time_format=None)
 
     assert result == '2024-03-01T12:30:45+00:00'
@@ -105,6 +108,7 @@ def test_time_formats(time_format: str, expected: str) -> None:
         ('1709296245123', '2024-03-01T12:30:45.123000+00:00'),
         ('1709296245123456', '2024-03-01T12:30:45.123456+00:00'),
         ('1709296245.123', '2024-03-01T12:30:45.123000+00:00'),
+        ('100000000000', '1973-03-03T09:46:40+00:00'),  # The smallest number read as milliseconds
     ],
 )
 def test_epoch_is_always_rendered_as_iso(timestamp: str, expected: str) -> None:

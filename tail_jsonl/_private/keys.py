@@ -6,10 +6,14 @@ verbatim at the top level takes precedence over the nested path it could also de
 
 from __future__ import annotations
 
+import re
 from functools import cache
 from typing import Any
 
 import dotted  # type: ignore[import-untyped]
+
+_SEGMENT = re.compile(r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\.|[^.])+""")
+"""One segment of a dotted key, where a quoted or escaped dot is not a separator."""
 
 
 @cache
@@ -65,7 +69,7 @@ def _prune_empty_parents(data: dict, key: str) -> None:  # type: ignore[type-arg
 
     Pruning is scoped to the ancestors of `key`, so an unrelated mapping logged as `{}` survives.
     """
-    parents = key.split('.')[:-1]
+    parents = _SEGMENT.findall(key)[:-1]
     while parents:
         parent = dotted.get(data, '.'.join(parents))
         if not isinstance(parent, dict) or parent:
