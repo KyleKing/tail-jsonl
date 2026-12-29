@@ -1443,8 +1443,8 @@ dev = [
     { name = "tomli-w", specifier = ">=1.2.0" },
 ]
 template = [
-    { name = "calcipy", extras = ["recommended"], specifier = ">=8.0.0" },
-    { name = "corallium", specifier = ">=2.2.0" },
+    { name = "calcipy", extras = ["recommended"], specifier = ">=8.0.1" },
+    { name = "corallium", specifier = ">=2.4.1" },
     { name = "pyright", specifier = ">=1.1.414" },
 ]
 

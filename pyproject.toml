@@ -12,8 +12,8 @@ dev = [
 # Add project dependencies to `dev` above or to `[project].dependencies`.
 # Keep these comments so project edits above merge cleanly.
 template = [
-  "calcipy[recommended]>=8.0.0",
-  "corallium>=2.2.0",
+  "calcipy[recommended]>=8.0.1",
+  "corallium>=2.4.1",
   "pyright>=1.1.414",
 ]
 
@@ -88,7 +88,7 @@ testpaths = ["tests"] # `benchmarks` are opt-in: `uv run pytest benchmarks`
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 120
-required-version = ">=0.17.7,<0.18.0"
+required-version = ">=0.17.8,<0.18.0"
 target-version = 'py311'
 
 [tool.ruff.format]

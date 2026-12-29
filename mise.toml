@@ -35,5 +35,5 @@ depends = ["test:311", "test:312", "test:313", "test:314", "test:315"]
 description = "Run tests on all supported Python versions (sequential)"
 
 [tools]
-pkl = "0.33.1"
+pkl = "0.33.2"
 python = ["3.11.18", "3.13.18"]
