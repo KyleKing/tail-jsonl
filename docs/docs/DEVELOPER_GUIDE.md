@@ -110,14 +110,14 @@ uv publish
 | `tail_jsonl/_private/completions.py`      | 75         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/core.py`             | 68         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/filters.py`          | 27         | 0       | 0        | 100.0%   |
-| `tail_jsonl/_private/keys.py`             | 53         | 0       | 0        | 100.0%   |
+| `tail_jsonl/_private/keys.py`             | 54         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/timestamps.py`       | 71         | 0       | 0        | 100.0%   |
 | `tail_jsonl/_private/types.py`            | 8          | 0       | 0        | 100.0%   |
 | `tail_jsonl/_runtime_type_check_setup.py` | 13         | 0       | 37       | 100.0%   |
-| `tail_jsonl/config.py`                    | 90         | 0       | 0        | 100.0%   |
+| `tail_jsonl/config.py`                    | 94         | 0       | 0        | 100.0%   |
 | `tail_jsonl/scripts.py`                   | 78         | 0       | 0        | 97.9%    |
-| **Totals**                                | 487        | 0       | 37       | 99.7%    |
+| **Totals**                                | 492        | 0       | 37       | 99.7%    |
 
-Generated on: 2026-12-29
+Generated on: 2026-12-30
 
 <!-- {cte} -->

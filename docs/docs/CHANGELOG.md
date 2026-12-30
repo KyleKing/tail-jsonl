@@ -1,3 +1,27 @@
+## Unreleased
+
+### Feat
+
+- warn about unknown config sections (#32)
+- match flat keys that contain dots (#29)
+
+### Fix
+
+- reject unparseable dotted keys at startup
+- exclude records with no wildcard field matches
+- escape debug output and prune parents of quoted keys (#31)
+- keep streaming past hostile input and exit cleanly (#26)
+- stop field selectors from matching display placeholders (#25)
+
+### Refactor
+
+- treat an unmatched wildcard as absent in get_key
+- share config loading and drop the Python 3.10 timestamp shim (#27)
+
+### Perf
+
+- walk plain dotted keys without the dotted library (#28)
+
 ## 1.5.0 (2026-12-14)
 
 ### Feat
