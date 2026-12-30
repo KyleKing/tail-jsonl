@@ -11,8 +11,8 @@ unmaintained) and [hl](https://github.com/pamburus/hl) (Rust, performance-focuse
 - Stay a stdin filter. File following, multi-file time-merge, and indexing are `hl`/`lnav` territory
 - Optimize per-line streaming latency at human log rates, not batch throughput. Python+Rich cannot
   win lines/sec against Rust and should not try. The benchmark harness (`pytest-benchmark`, plus a
-  10k-line throughput script) puts numbers on this: a simple record renders in roughly 100 us, a
-  20+ key nested one in roughly 600 us, and a mixed corpus streams at roughly 4,000 lines/sec.
+  10k-line throughput script) puts numbers on this: a simple record renders in roughly 70 us, a
+  20+ key nested one in roughly 400 us, and a mixed corpus streams at roughly 6,000 lines/sec.
   Comfortable for a live pipe, slow for a large backlog
 - Filter before rendering. A discarded line should never pay Rich formatting cost
 - Prefer stdlib and existing dependencies. A new runtime dependency needs a benchmark or a feature
