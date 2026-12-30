@@ -87,6 +87,11 @@ def test_line_case_insensitivity(pattern: str, *, case_insensitive: bool, expect
         (['app.user.missing=123'], False),
         (['host.missing=123'], False),
         (['count=42'], True),
+        (['app.*.id=123'], True),
+        (['app.*.missing=.+'], False),
+        (['gone[*].id=.+'], False),
+        (['empty[*].id=.+'], False),
+        (['empty=.+'], True),
     ],
 )
 def test_record_passes_field_selectors(selectors: list[str], *, expected: bool) -> None:
@@ -98,6 +103,7 @@ def test_record_passes_field_selectors(selectors: list[str], *, expected: bool) 
         count=42,
         server={'hostname': 'prod-1'},
         app={'user': {'id': 123}},
+        empty=[],
     )
 
     assert record_passes(record, Filters(field_selectors=selectors)) is expected

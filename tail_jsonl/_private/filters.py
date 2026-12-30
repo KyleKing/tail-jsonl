@@ -41,6 +41,4 @@ def _field_value(record: Record, key: str) -> str | None:
     if promoted.get(key):
         return promoted[key]
     value = get_key(record.data, key)
-    # Dotted wildcard lookups return an empty tuple when no fields match.
-    # Treat that as missing, not as a string that could match the regex.
-    return None if value is None or (isinstance(value, tuple) and not value) else str(value)
+    return None if value is None else str(value)

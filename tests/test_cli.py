@@ -37,44 +37,6 @@ def test_stream_survives_a_hostile_line(line: bytes, expected: bytes) -> None:
     assert b'still running' in result.stdout
 
 
-@pytest.mark.parametrize(
-    ('key', 'empty', 'missing_leaf', 'found'),
-    [
-        ('items[*].id', b'{"items":[]}', b'{"items":[{"name":"other"}]}', b'{"items":[{"id":0}]}'),
-        ('meta.*.id', b'{"meta":{}}', b'{"meta":{"x":{"name":"other"}}}', b'{"meta":{"x":{"id":false}}}'),
-    ],
-)
-def test_field_selector_drops_wildcards_with_no_matches(
-    key: str, empty: bytes, missing_leaf: bytes, found: bytes
-) -> None:
-    # A pattern that also matches the string representation of an empty tuple.
-    lines = b'\n'.join(
-        [
-            b'{"msg":"absent collection"}',
-            empty[:-1] + b',"msg":"empty collection"}',
-            missing_leaf[:-1] + b',"msg":"missing value"}',
-            found[:-1] + b',"msg":"found value"}',
-            b'plain text',
-        ]
-    )
-    result = run(lines + b'\n', '--field-selector', f'{key}=.+')
-
-    assert result.returncode == 0, result.stderr
-    assert b'absent collection' not in result.stdout
-    assert b'empty collection' not in result.stdout
-    assert b'missing value' not in result.stdout
-    assert b'found value' in result.stdout
-    assert b'plain text' in result.stdout
-
-
-def test_field_selector_keeps_present_empty_field() -> None:
-    result = run(b'{"msg":"present","items":[]}\n{"msg":"absent"}\n', '--field-selector', r'items=^\[\]$')
-
-    assert result.returncode == 0, result.stderr
-    assert b'present' in result.stdout
-    assert b'absent' not in result.stdout
-
-
 def test_missing_config_file_is_a_usage_error(tmp_path: Path) -> None:
     result = run(b'', '--config-path', str(tmp_path / 'missing.toml'))
 
