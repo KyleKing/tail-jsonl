@@ -127,6 +127,14 @@ def test_cli_render_without_config_file():
     assert config.render.hides_keys is True
 
 
+def test_unparseable_key_in_config(tmp_path: Path):
+    pth = tmp_path / 'config.toml'
+    pth.write_text('[keys]\nlevel = ["a["]\n', encoding='utf-8')
+
+    with pytest.raises(ValueError, match='Unparseable dotted key'):
+        _load_config(str(pth))
+
+
 @pytest.mark.parametrize('section', ['styles', 'keys', 'filters', 'render'])
 def test_unknown_key_in_section(section: str, tmp_path: Path):
     pth = tmp_path / 'config.toml'

@@ -41,6 +41,7 @@ def _parse_selector(selector: str) -> tuple[str, str]:
     if not separator or not key:
         msg = f'Field selectors must be formatted as KEY=PATTERN, but received {selector!r}'
         raise ValueError(msg)
+    _validate_dotted_key(key)
     return (key, pattern)
 
 
@@ -65,12 +66,16 @@ class _FromDict:
 class Keys(_FromDict):
     """Special Keys."""
 
-    # TODO: Are these dotted keys properly parsed?
     timestamp: list[str] = field(default_factory=lambda: ['timestamp', 'time', 'record.time.repr'])
     level: list[str] = field(default_factory=lambda: ['level', 'levelname', 'record.level.name'])
     message: list[str] = field(default_factory=lambda: ['event', 'message', 'msg', 'record.message'])
 
     on_own_line: list[str] = field(default_factory=lambda: ['text', 'exception', 'error.stack'])
+
+    def __post_init__(self) -> None:
+        """Reject an unparseable dotted key before the first line is read."""
+        for key in (*self.timestamp, *self.level, *self.message, *self.on_own_line):
+            _validate_dotted_key(key)
 
 
 @dataclass

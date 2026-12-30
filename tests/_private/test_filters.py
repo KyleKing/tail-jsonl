@@ -178,9 +178,13 @@ def test_invalid_pattern() -> None:
         Filters(include=['[invalid('])
 
 
-def test_invalid_field_selector() -> None:
-    with pytest.raises(ValueError, match='KEY=PATTERN'):
-        Filters(field_selectors=['no-equals-sign'])
+@pytest.mark.parametrize(
+    ('selector', 'error'),
+    [('no-equals-sign', 'KEY=PATTERN'), ('items[id=1]=x', 'Unparseable dotted key')],
+)
+def test_invalid_field_selector(selector: str, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        Filters(field_selectors=[selector])
 
 
 def test_invalid_min_level() -> None:
