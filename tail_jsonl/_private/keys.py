@@ -33,7 +33,8 @@ def get_key(data: dict, key: str) -> Any:  # type: ignore[type-arg]
         return flat
     path = _plain_path(key)
     if path is None:
-        return dotted.get(data, key)
+        found = dotted.get(data, key)
+        return None if found == () else found
     value: Any = data
     for segment in path:
         if not isinstance(value, dict):
